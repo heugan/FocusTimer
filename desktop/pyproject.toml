@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "focustimer"
+version = "1.0.0"
+description = "A Pomodoro timer for Windows, with an opt-in task feature and work log"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.gui-scripts]
+focustimer = "focustimer.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["focustimer*"]

@@ -1,400 +1,18 @@
-"""Pomodoro timer - a small Tkinter desktop app.
-
-Run with:  py pomodoro.py
-"""
+"""The Tk app: timer view and settings view (SPEC-001 to SPEC-011)."""
 
 from __future__ import annotations
 
-import io
-import json
-import math
 import os
-import tempfile
-import time
 import tkinter as tk
-import unicodedata
-import uuid
-import wave
-from array import array
-from datetime import datetime
-from dataclasses import asdict, dataclass, fields
-from pathlib import Path
-from typing import Callable
-
-try:
-    import winsound
-except ImportError:  # not on Windows
-    winsound = None
-
-POMODORO, SHORT, LONG = "pomodoro", "short", "long"
-MODE_LABELS = {POMODORO: "Pomodoro", SHORT: "Short Break", LONG: "Long Break"}
-MODE_COLORS = {POMODORO: "#ba4949", SHORT: "#38858a", LONG: "#397097"}
-TEXT_LIMIT = 200
-
-
-def clean_text(text: str, limit: int = TEXT_LIMIT) -> str:
-    """Normalise free text so it is safe to display, persist and log."""
-    text = unicodedata.normalize("NFC", text)
-    text = "".join(" " if char in "\r\n\t\v\f\u0085\u2028\u2029" else char for char in text)
-    text = "".join(char for char in text if unicodedata.category(char) not in {"Cc", "Cf", "Cs", "Co"})
-    text = text.replace("|", "/")
-    return " ".join(text.split())[:limit].strip()
-
-
-def settings_path() -> Path:
-    base = os.environ.get("APPDATA") or Path.home()
-    return Path(base) / "Pomodoro" / "settings.json"
-
-
-# --------------------------------------------------------------------------- settings
-
-@dataclass
-class Settings:
-    pomodoro_min: int = 25
-    short_break_min: int = 5
-    long_break_min: int = 15
-    pomodoros_before_long: int = 4
-    sound: str = "chime"
-    sound_seconds: int = 5
-    volume: int = 50  # percent of full synthesized amplitude
-    work_log: bool = False
-
-    def minutes_for(self, mode: str) -> int:
-        return {POMODORO: self.pomodoro_min,
-                SHORT: self.short_break_min,
-                LONG: self.long_break_min}[mode]
-
-    @classmethod
-    def load(cls, path: Path | None = None) -> "Settings":
-        path = path or settings_path()
-        try:
-            data = json.loads(path.read_text(encoding="utf-8"))
-            defaults = cls()
-            values = {}
-            for f in fields(cls):
-                default = getattr(defaults, f.name)
-                v = data.get(f.name, default)
-                if isinstance(default, bool):
-                    ok = isinstance(v, bool)
-                elif isinstance(default, int):
-                    ok = isinstance(v, int) and not isinstance(v, bool) and v >= 1
-                else:
-                    ok = v in SOUND_NAMES
-                values[f.name] = v if ok else default
-            return cls(**values)
-        except (OSError, ValueError, TypeError, AttributeError):
-            return cls()
-
-    def save(self, path: Path | None = None) -> None:
-        path = path or settings_path()
-        try:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(json.dumps(asdict(self), indent=2), encoding="utf-8")
-        except OSError:
-            pass
-
-
-# --------------------------------------------------------------------------- work log
-
-def documents_path() -> Path:
-    """Return the Windows Documents folder, including redirected locations."""
-    if os.name == "nt":
-        try:
-            import ctypes
-            class GUID(ctypes.Structure):
-                _fields_ = [("Data1", ctypes.c_ulong), ("Data2", ctypes.c_ushort),
-                           ("Data3", ctypes.c_ushort), ("Data4", ctypes.c_ubyte * 8)]
-
-            folder_id = uuid.UUID("{FDD39AD0-238F-46AF-ADB4-6C85480369C7}")
-            guid = GUID(folder_id.time_low, folder_id.time_mid, folder_id.time_hi_version,
-                        (ctypes.c_ubyte * 8).from_buffer_copy(folder_id.bytes[8:]))
-            path = ctypes.c_wchar_p()
-            if ctypes.windll.shell32.SHGetKnownFolderPath(ctypes.byref(guid), 0, None, ctypes.byref(path)) == 0:
-                try:
-                    return Path(path.value)
-                finally:
-                    ctypes.windll.ole32.CoTaskMemFree(path)
-        except (AttributeError, OSError):
-            pass
-    return Path.home() / "Documents"
-
-
-class WorkLog:
-    """Append-only monthly work log with an injectable wall clock and folder."""
-
-    def __init__(self, folder: Path | None = None, clock: Callable[[], datetime] = datetime.now):
-        self.folder = folder or documents_path() / "FocusTimer"
-        self.clock = clock
-
-    @staticmethod
-    def format_line(event: str, text: str = "", when: datetime | None = None) -> str:
-        when = when or datetime.now()
-        text = clean_text(text)
-        suffix = f" {text}" if text else ""
-        return f"{when:%Y-%m-%d %H:%M} [{event}]{suffix}"
-
-    def write(self, event: str, text: str = "") -> bool:
-        when = self.clock()
-        path = self.folder / f"worklog-{when:%Y-%m}.txt"
-        try:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            with path.open("a", encoding="utf-8", newline="\n") as file:
-                file.write(self.format_line(event, text, when) + "\n")
-            return True
-        except OSError:
-            return False
-
-
-# --------------------------------------------------------------------------- sounds
-
-SAMPLE_RATE = 22050
-
-
-def _bell(buf, start, freq, length, volume):
-    """Add a decaying bell tone (fundamental + inharmonic partial) into buf."""
-    first = int(start * SAMPLE_RATE)
-    for i in range(min(int(length * SAMPLE_RATE), len(buf) - first)):
-        t = i / SAMPLE_RATE
-        env = math.exp(-4.0 * t)
-        buf[first + i] += volume * env * (math.sin(2 * math.pi * freq * t)
-                                          + 0.35 * math.sin(2 * math.pi * freq * 2.76 * t))
-
-
-def _beep(buf, start, freq, length, volume, square=False):
-    """Add a steady tone with short fade in/out into buf."""
-    first = int(start * SAMPLE_RATE)
-    n = min(int(length * SAMPLE_RATE), len(buf) - first)
-    fade = int(0.005 * SAMPLE_RATE)
-    for i in range(n):
-        s = math.sin(2 * math.pi * freq * i / SAMPLE_RATE)
-        if square:  # soft-clipped sine: harsh but not ear-piercing
-            s = max(-1.0, min(1.0, 3 * s))
-        env = min(1.0, i / fade, (n - i) / fade)
-        buf[first + i] += volume * env * s
-
-
-def _chime(buf, seconds):
-    # Rising three-note arpeggio (C6-E6-G6), repeated every 1.6 s
-    t = 0.0
-    while t < seconds:
-        for k, f in enumerate((1046.5, 1318.5, 1568.0)):
-            _bell(buf, t + k * 0.25, f, 1.5, 0.3)
-        t += 1.6
-
-
-def _alarm(buf, seconds):
-    # Four fast harsh beeps, short pause, repeat
-    t = 0.0
-    while t < seconds:
-        for k in range(4):
-            _beep(buf, t + k * 0.14, 880, 0.08, 0.35, square=True)
-        t += 0.9
-
-
-def _digital(buf, seconds):
-    # Classic watch beep-beep, once per second
-    t = 0.0
-    while t < seconds:
-        _beep(buf, t, 2000, 0.1, 0.4)
-        _beep(buf, t + 0.18, 2000, 0.1, 0.4)
-        t += 1.0
-
-
-SOUNDS = {"chime": ("Chime", _chime), "alarm": ("Alarm", _alarm), "digital": ("Digital beep", _digital)}
-SOUND_NAMES = tuple(SOUNDS)
-
-
-def make_wav(name: str, seconds: float, volume: int = 100) -> bytes:
-    """Synthesize the named sound as a 16-bit mono WAV of exactly `seconds` length.
-
-    `volume` (0-100) scales the samples; winsound has no volume control of its own."""
-    buf = [0.0] * int(seconds * SAMPLE_RATE)
-    SOUNDS[name][1](buf, seconds)
-    fade = min(len(buf), int(0.1 * SAMPLE_RATE))  # avoid a click if cut mid-tone
-    for i in range(fade):
-        buf[len(buf) - 1 - i] *= i / fade
-    gain = max(0, min(100, volume)) / 100
-    samples = array("h", (int(max(-1.0, min(1.0, s * gain)) * 32767) for s in buf))
-    out = io.BytesIO()
-    with wave.open(out, "wb") as w:
-        w.setnchannels(1)
-        w.setsampwidth(2)
-        w.setframerate(SAMPLE_RATE)
-        w.writeframes(samples.tobytes())
-    return out.getvalue()
-
-
-class SoundPlayer:
-    """Plays synthesized sounds asynchronously (winsound can't play from memory async)."""
-
-    def __init__(self):
-        self.dir = Path(tempfile.gettempdir()) / "Pomodoro"
-        self.cache: dict[tuple[str, int, int], Path] = {}
-
-    def prepare(self, name: str, seconds: int, volume: int) -> Path | None:
-        """Generate (once) and return the WAV file for this sound, length and volume."""
-        key = (name, seconds, volume)
-        path = self.cache.get(key)
-        if path is None:
-            try:
-                self.dir.mkdir(parents=True, exist_ok=True)
-                path = self.dir / f"{name}_{seconds}s_{volume}.wav"
-                path.write_bytes(make_wav(name, seconds, volume))
-            except OSError:
-                return None
-            self.cache[key] = path
-        return path
-
-    def play(self, name: str, seconds: int, volume: int) -> bool:
-        if winsound is None:
-            return False
-        path = self.prepare(name, seconds, volume)
-        if path is None:
-            return False
-        try:
-            winsound.PlaySound(str(path), winsound.SND_FILENAME | winsound.SND_ASYNC)
-            return True
-        except RuntimeError:
-            return False
-
-    def stop(self) -> None:
-        if winsound is not None:
-            winsound.PlaySound(None, 0)
-
-
-# --------------------------------------------------------------------------- logic
-
-class PomodoroSession:
-    """Timer and cycle logic, independent of the UI."""
-
-    def __init__(self, settings: Settings, clock: Callable[[], float] = time.monotonic):
-        self.settings = settings
-        self.clock = clock
-        self.mode = POMODORO
-        self.finished_pomodoros = 0
-        self.running = False
-        self.finished = False  # current period ran to zero; waiting for Next
-        self._remaining = self.duration()
-        self._end = 0.0
-
-    def duration(self, mode: str | None = None) -> float:
-        return self.settings.minutes_for(mode or self.mode) * 60
-
-    @property
-    def remaining(self) -> float:
-        if self.running:
-            return max(0.0, self._end - self.clock())
-        return self._remaining
-
-    def start(self) -> None:
-        if not self.running and self._remaining > 0:
-            self._end = self.clock() + self._remaining
-            self.running = True
-
-    def pause(self) -> None:
-        if self.running:
-            self._remaining = self.remaining
-            self.running = False
-
-    def reset(self) -> None:
-        self.running = False
-        self.finished = False
-        self._remaining = self.duration()
-
-    def set_mode(self, mode: str) -> None:
-        self.mode = mode
-        self.reset()
-
-    def next_mode(self) -> str:
-        """Mode that follows the current one (after a finished pomodoro has been counted)."""
-        if self.mode != POMODORO:
-            return POMODORO
-        n = self.settings.pomodoros_before_long
-        return LONG if self.finished_pomodoros % n == 0 else SHORT
-
-    def advance(self) -> None:
-        """Go to the next period: "Next" after a finished period, "Skip" otherwise.
-
-        A skipped pomodoro isn't counted and leads to a short break."""
-        if self.finished:
-            self.set_mode(self.next_mode())
-        elif self.mode == POMODORO:
-            self.set_mode(SHORT)
-        else:
-            self.set_mode(POMODORO)
-
-    def tick(self) -> bool:
-        """Return True exactly once when the running period reaches zero."""
-        if self.running and self.remaining <= 0:
-            self.running = False
-            self.finished = True
-            self._remaining = 0
-            if self.mode == POMODORO:
-                self.finished_pomodoros += 1
-            return True
-        return False
-
-    def progress(self) -> float:
-        """Fraction (0-1) of the current period that has elapsed."""
-        return 1 - self.remaining / self.duration()
-
-    def elapsed_minutes(self) -> int:
-        """Whole active minutes in the current period; paused time is excluded."""
-        return max(0, int((self.duration() - self.remaining) // 60))
-
-    def cycle_steps(self) -> tuple[list[str], int]:
-        """Modes of one full cycle (P S P S ... P L) and the index of the current step."""
-        n = self.settings.pomodoros_before_long
-        steps = []
-        for i in range(n):
-            steps += [POMODORO, LONG if i == n - 1 else SHORT]
-        done = self.finished_pomodoros
-        if self.mode == POMODORO:
-            if self.finished:
-                done -= 1
-            index = 2 * (done % n)
-        elif self.mode == LONG:
-            index = 2 * n - 1
-        else:
-            index = 2 * ((done - 1) % n) + 1 if done else 1
-            index = min(index, max(1, 2 * n - 3))  # the last break slot is the long one
-        return steps, index
-
-
-def format_time(seconds: float) -> str:
-    total = int(seconds + 0.999)  # round up so 0:00 appears only at the very end
-    return f"{total // 60:02d}:{total % 60:02d}"
-
-
-# --------------------------------------------------------------------------- UI
-
-# Morning summer sky: (sky top, horizon, accent). Breaks use related tones.
-THEMES = {
-    POMODORO: ("#8ec5ea", "#fde2c8", "#e0745a"),
-    SHORT: ("#9fd8df", "#e6f5e9", "#2f8f83"),
-    LONG: ("#b7b2ea", "#fbdbe3", "#7468c4"),
-}
-INK, INK_SOFT, PANEL = "#1f3a5f", "#4a6382", "#f6f8fb"
-FONT = "Segoe UI"
-WIDTH, HEIGHT = 400, 520  # logical pixels at 96 dpi
-TASK_LAYOUT_HEIGHT = 70
-STATUS = {POMODORO: "Focus", SHORT: "Short break – stretch your legs", LONG: "Long break – well done"}
-
-
-def _rgb(color: str) -> tuple[int, int, int]:
-    return tuple(int(color[i:i + 2], 16) for i in (1, 3, 5))
-
-
-def _blend(c1: str, c2: str, t: float) -> str:
-    """Mix two hex colors: t=0 gives c1, t=1 gives c2."""
-    return "#%02x%02x%02x" % tuple(round(a + (b - a) * t) for a, b in zip(_rgb(c1), _rgb(c2)))
-
-
-def _round_rect(x1, y1, x2, y2, r):
-    """Points for a rounded rectangle drawn as a smoothed canvas polygon."""
-    r = max(0, min(r, (x2 - x1) / 2, (y2 - y1) / 2))
-    return [x1 + r, y1, x2 - r, y1, x2, y1, x2, y1 + r, x2, y2 - r, x2, y2,
-            x2 - r, y2, x1 + r, y2, x1, y2, x1, y2 - r, x1, y1 + r, x1, y1]
+from dataclasses import fields
+
+from ..domain.session import LONG, POMODORO, SHORT, PomodoroSession, format_time
+from ..domain.settings import SOUND_LABELS, Settings
+from ..domain.text import TEXT_LIMIT, clean_text
+from ..infrastructure.sound import SoundPlayer
+from ..infrastructure.worklog_file import WorkLog
+from .theme import (FONT, HEIGHT, INK, INK_SOFT, MODE_LABELS, PANEL, STATUS, TASK_LAYOUT_HEIGHT, THEMES, WIDTH,
+                    _blend, _round_rect)
 
 
 class PomodoroApp:
@@ -712,8 +330,8 @@ class PomodoroApp:
         sound_row = tk.Frame(body, bg=PANEL)
         sound_row.grid(row=row, column=1, sticky="e", pady=3)
         row += 1
-        self.sound_var = tk.StringVar(value=SOUNDS[self.settings.sound][0])
-        menu = tk.OptionMenu(sound_row, self.sound_var, *(name for name, _ in SOUNDS.values()),
+        self.sound_var = tk.StringVar(value=SOUND_LABELS[self.settings.sound])
+        menu = tk.OptionMenu(sound_row, self.sound_var, *SOUND_LABELS.values(),
                              command=lambda _: self.on_sound_changed())
         menu.configure(width=11, font=(FONT, 9), bg="white", relief="flat", highlightthickness=0)
         menu.pack(side="left")
@@ -827,7 +445,7 @@ class PomodoroApp:
             return None
         if any(v < 1 for v in values.values()):
             return None
-        sound = next(k for k, (label, _) in SOUNDS.items() if label == self.sound_var.get())
+        sound = next(k for k, label in SOUND_LABELS.items() if label == self.sound_var.get())
         return Settings(sound=sound, work_log=self.work_log_var.get(), **values)
 
     def apply_settings(self):
@@ -848,7 +466,7 @@ class PomodoroApp:
         defaults = Settings()
         for name, var in self.vars.items():
             var.set(getattr(defaults, name))
-        self.sound_var.set(SOUNDS[defaults.sound][0])
+        self.sound_var.set(SOUND_LABELS[defaults.sound])
         self.work_log_var.set(defaults.work_log)
         self.apply_settings()
 
@@ -962,18 +580,3 @@ class PomodoroApp:
         total = s.duration() / 60
         elapsed = total - s.remaining / 60
         c.itemconfigure(self.bar_text, text=f"{int(elapsed)} of {int(total)} min · {int(s.progress() * 100)}%")
-
-
-def main():
-    try:  # crisp text on high-DPI Windows displays
-        import ctypes
-        ctypes.windll.shcore.SetProcessDpiAwareness(1)
-    except Exception:
-        pass
-    root = tk.Tk()
-    PomodoroApp(root)
-    root.mainloop()
-
-
-if __name__ == "__main__":
-    main()
