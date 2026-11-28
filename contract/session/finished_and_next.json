@@ -1,0 +1,11 @@
+{
+  "name": "A Finished Period waits at zero, and Next starts the following Step",
+  "spec": "SPEC-008",
+  "steps": [
+    {"at": 0, "do": "start"},
+    {"at": 1500, "do": "tick", "expect": {"finished": true, "remaining": 0, "running": false}},
+    {"at": 1510, "do": "tick", "expect": {"finished": true, "remaining": 0}},
+    {"at": 1510, "do": "next", "expect": {"mode": "short", "running": true, "finished": false, "remaining": 300, "finished_pomodoros": 1}},
+    {"at": 1560, "do": "tick", "expect": {"remaining": 250}}
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "name": "The Long break comes after the number of Pomodoros in the settings",
+  "spec": "SPEC-001",
+  "settings": {"pomodoro_min": 1, "short_break_min": 1, "long_break_min": 2, "pomodoros_before_long": 2},
+  "steps": [
+    {"at": 0, "do": "start", "expect": {"steps": "PSPL", "step_index": 0, "upcoming_mode": "short"}},
+    {"at": 60, "do": "tick", "expect": {"finished": true, "finished_pomodoros": 1}},
+    {"at": 60, "do": "next", "expect": {"mode": "short", "step_index": 1}},
+    {"at": 120, "do": "tick"},
+    {"at": 120, "do": "next", "expect": {"mode": "pomodoro", "step_index": 2, "upcoming_mode": "long"}},
+    {"at": 180, "do": "tick", "expect": {"finished_pomodoros": 2, "upcoming_mode": "long"}},
+    {"at": 180, "do": "next", "expect": {"mode": "long", "step_index": 3, "duration": 120, "remaining": 120}},
+    {"at": 300, "do": "tick", "expect": {"finished": true}},
+    {"at": 300, "do": "next", "expect": {"mode": "pomodoro", "step_index": 0, "finished_pomodoros": 2}}
+  ]
+}

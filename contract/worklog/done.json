@@ -1,0 +1,29 @@
+{
+  "name": "A Pomodoro that reaches zero writes [Done] with its active minutes",
+  "spec": "SPEC-009",
+  "settings": {"work_log": true},
+  "start": "2026-10-02T09:00",
+  "steps": [
+    {"at": 0, "do": "set_task", "text": "Issue 123"},
+    {"at": 0, "do": "start"},
+    {"at": 300, "do": "pause"},
+    {"at": 300, "do": "cancel_note"},
+    {"at": 900, "do": "resume"},
+    {"at": 2100, "do": "tick", "expect": {"finished": true}},
+    {"at": 2100, "do": "next"},
+    {"at": 2400, "do": "tick"},
+    {"at": 2400, "do": "select_mode", "mode": "pomodoro"},
+    {"at": 2400, "do": "complete_task"},
+    {"at": 2400, "do": "start"},
+    {"at": 3900, "do": "tick"}
+  ],
+  "log": [
+    "2026-10-02 09:00 [Pomodoro] Issue 123",
+    "2026-10-02 09:05 [Pause]",
+    "2026-10-02 09:15 [Resume]",
+    "2026-10-02 09:35 [Done] 25 min – Issue 123",
+    "2026-10-02 09:40 [Complete] Issue 123",
+    "2026-10-02 09:40 [Pomodoro]",
+    "2026-10-02 10:05 [Done] 25 min"
+  ]
+}

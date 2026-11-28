@@ -1,0 +1,11 @@
+{
+  "name": "The Step track has one Pomodoro and one Break per Pomodoro before the Long break",
+  "spec": "SPEC-006",
+  "settings": {"pomodoros_before_long": 3},
+  "steps": [
+    {"at": 0, "expect": {"steps": "PSPSPL", "step_index": 0}},
+    {"at": 0, "do": "apply_settings", "settings": {"pomodoros_before_long": 6}, "expect": {"steps": "PSPSPSPSPSPL"}},
+    {"at": 0, "do": "apply_settings", "settings": {"pomodoros_before_long": 1}, "expect": {"steps": "PL"}},
+    {"at": 0, "do": "select_mode", "mode": "long", "expect": {"step_index": 1}}
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "name": "Each line has the local date and time of its event",
+  "spec": "SPEC-009",
+  "settings": {"work_log": true},
+  "start": "2026-01-31T23:50",
+  "steps": [
+    {"at": 0, "do": "start"},
+    {"at": 600, "do": "pause"},
+    {"at": 600, "do": "cancel_note"},
+    {"at": 600, "do": "resume"},
+    {"at": 660, "do": "reset"}
+  ],
+  "log": [
+    "2026-01-31 23:50 [Pomodoro]",
+    "2026-02-01 00:00 [Pause]",
+    "2026-02-01 00:00 [Resume]",
+    "2026-02-01 00:01 [Stopped] 11 min"
+  ]
+}

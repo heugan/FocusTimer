@@ -1,0 +1,17 @@
+{
+  "name": "With the feature off nothing is logged and no Note is asked for",
+  "spec": "SPEC-009",
+  "steps": [
+    {"at": 0, "do": "set_task", "text": "Issue 1"},
+    {"at": 0, "do": "start"},
+    {"at": 60, "do": "pause", "expect": {"asking_note": false, "paused": true}},
+    {"at": 120, "do": "resume"},
+    {"at": 180, "do": "set_task", "text": "Other"},
+    {"at": 240, "do": "reset"},
+    {"at": 240, "do": "start"},
+    {"at": 1740, "do": "tick", "expect": {"finished": true}},
+    {"at": 1740, "do": "complete_task", "expect": {"task": ""}},
+    {"at": 1740, "do": "next"}
+  ],
+  "log": []
+}

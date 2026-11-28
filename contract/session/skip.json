@@ -1,0 +1,12 @@
+{
+  "name": "Skip leaves an unfinished Period without counting it or starting the next one",
+  "spec": "SPEC-001",
+  "steps": [
+    {"at": 0, "do": "start"},
+    {"at": 600, "do": "skip", "expect": {"mode": "short", "running": false, "remaining": 300, "finished_pomodoros": 0, "step_index": 1}},
+    {"at": 600, "do": "skip", "expect": {"mode": "pomodoro", "running": false, "remaining": 1500, "step_index": 0}},
+    {"at": 600, "do": "skip", "expect": {"mode": "short"}},
+    {"at": 600, "do": "start"},
+    {"at": 700, "do": "skip", "expect": {"mode": "pomodoro", "running": false, "finished_pomodoros": 0}}
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "A changed Task committed while a Pomodoro runs writes [Switch]",
+  "spec": "SPEC-009",
+  "settings": {"work_log": true},
+  "start": "2026-10-02T09:00",
+  "steps": [
+    {"at": 0, "do": "set_task", "text": "Issue 123"},
+    {"at": 0, "do": "start"},
+    {"at": 300, "do": "set_task", "text": "Issue 123"},
+    {"at": 300, "do": "set_task", "text": "Issue 124"},
+    {"at": 600, "do": "set_task", "text": "  Issue 124  "},
+    {"at": 1500, "do": "tick"},
+    {"at": 1500, "do": "next", "expect": {"mode": "short"}},
+    {"at": 1560, "do": "set_task", "text": "Review"}
+  ],
+  "log": [
+    "2026-10-02 09:00 [Pomodoro] Issue 123",
+    "2026-10-02 09:05 [Switch] Issue 124",
+    "2026-10-02 09:25 [Done] 25 min – Issue 124"
+  ]
+}

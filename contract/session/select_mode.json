@@ -1,0 +1,10 @@
+{
+  "name": "Changing Mode resets the Period to the new Mode's duration",
+  "spec": "SPEC-001",
+  "steps": [
+    {"at": 0, "do": "start"},
+    {"at": 120, "do": "select_mode", "mode": "long", "expect": {"mode": "long", "duration": 900, "remaining": 900, "running": false, "finished_pomodoros": 0, "step_index": 7}},
+    {"at": 120, "do": "select_mode", "mode": "short", "expect": {"mode": "short", "remaining": 300, "step_index": 1}},
+    {"at": 120, "do": "select_mode", "mode": "pomodoro", "expect": {"mode": "pomodoro", "remaining": 1500, "step_index": 0}}
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "name": "Next into a Pomodoro starts it without a [Pomodoro] line, but Start writes one (see SPEC-012 Notes)",
+  "spec": "SPEC-009",
+  "settings": {"work_log": true},
+  "start": "2026-10-02T09:00",
+  "steps": [
+    {"at": 0, "do": "set_task", "text": "Issue 9"},
+    {"at": 0, "do": "start"},
+    {"at": 1500, "do": "tick"},
+    {"at": 1500, "do": "next"},
+    {"at": 1800, "do": "tick"},
+    {"at": 1800, "do": "next", "expect": {"mode": "pomodoro", "running": true}},
+    {"at": 2400, "do": "reset"},
+    {"at": 2400, "do": "skip", "expect": {"mode": "short"}},
+    {"at": 2400, "do": "start"},
+    {"at": 2700, "do": "tick"},
+    {"at": 2700, "do": "start", "expect": {"mode": "pomodoro", "running": true}},
+    {"at": 2760, "do": "reset"}
+  ],
+  "log": [
+    "2026-10-02 09:00 [Pomodoro] Issue 9",
+    "2026-10-02 09:25 [Done] 25 min – Issue 9",
+    "2026-10-02 09:40 [Stopped] 10 min – Issue 9",
+    "2026-10-02 09:45 [Pomodoro] Issue 9",
+    "2026-10-02 09:46 [Stopped] 1 min – Issue 9"
+  ]
+}

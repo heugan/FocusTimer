@@ -1,0 +1,16 @@
+{
+  "name": "Task and Note text is cleaned before it is shown or logged",
+  "spec": "SPEC-011",
+  "settings": {"work_log": true},
+  "start": "2026-10-02T09:00",
+  "steps": [
+    {"at": 0, "do": "set_task", "text": "  Issue\n123 | review\u202e ", "expect": {"task": "Issue 123 / review"}},
+    {"at": 0, "do": "start"},
+    {"at": 60, "do": "pause"},
+    {"at": 60, "do": "save_note", "text": "line one\nline\u200b two\t", "expect": {"note": "line one line two"}}
+  ],
+  "log": [
+    "2026-10-02 09:00 [Pomodoro] Issue 123 / review",
+    "2026-10-02 09:01 [Pause] line one line two"
+  ]
+}

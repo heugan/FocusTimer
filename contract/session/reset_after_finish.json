@@ -1,0 +1,9 @@
+{
+  "name": "Reset on a Finished Pomodoro moves to the next Pomodoro, keeps it counted and does not start it",
+  "spec": "SPEC-005",
+  "steps": [
+    {"at": 0, "do": "start"},
+    {"at": 1500, "do": "tick", "expect": {"finished": true, "finished_pomodoros": 1, "step_index": 0}},
+    {"at": 1500, "do": "reset", "expect": {"mode": "pomodoro", "remaining": 1500, "finished": false, "running": false, "finished_pomodoros": 1, "step_index": 2, "upcoming_mode": "short"}}
+  ]
+}

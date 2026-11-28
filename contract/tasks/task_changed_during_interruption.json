@@ -1,0 +1,26 @@
+{
+  "name": "A Task committed during an Interruption writes no Switch; one still uncommitted at Resume does",
+  "spec": "SPEC-009",
+  "settings": {"work_log": true},
+  "start": "2026-10-02T09:00",
+  "steps": [
+    {"at": 0, "do": "set_task", "text": "First"},
+    {"at": 0, "do": "start"},
+    {"at": 60, "do": "pause"},
+    {"at": 60, "do": "cancel_note"},
+    {"at": 60, "do": "set_task", "text": "Second", "expect": {"task": "Second"}},
+    {"at": 120, "do": "resume"},
+    {"at": 180, "do": "pause"},
+    {"at": 180, "do": "cancel_note"},
+    {"at": 180, "do": "edit_task", "text": "Third"},
+    {"at": 240, "do": "resume", "expect": {"task": "Third"}}
+  ],
+  "log": [
+    "2026-10-02 09:00 [Pomodoro] First",
+    "2026-10-02 09:01 [Pause]",
+    "2026-10-02 09:02 [Resume]",
+    "2026-10-02 09:03 [Pause]",
+    "2026-10-02 09:04 [Switch] Third",
+    "2026-10-02 09:04 [Resume]"
+  ]
+}

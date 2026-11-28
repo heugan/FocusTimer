@@ -1,0 +1,12 @@
+{
+  "name": "The countdown runs from the full duration to zero and Finishes once",
+  "spec": "SPEC-001",
+  "steps": [
+    {"at": 0, "expect": {"mode": "pomodoro", "duration": 1500, "remaining": 1500, "running": false, "paused": false, "finished": false}},
+    {"at": 0, "do": "start", "expect": {"running": true, "remaining": 1500}},
+    {"at": 60, "do": "tick", "expect": {"remaining": 1440, "running": true, "elapsed_seconds": 60, "elapsed_minutes": 1}},
+    {"at": 1499, "do": "tick", "expect": {"remaining": 1, "finished": false}},
+    {"at": 1500, "do": "tick", "expect": {"remaining": 0, "running": false, "paused": false, "finished": true, "finished_pomodoros": 1}},
+    {"at": 1600, "do": "tick", "expect": {"remaining": 0, "finished": true, "finished_pomodoros": 1}}
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "[Pause] is written when the panel closes, [Resume] when the Pomodoro resumes",
+  "spec": "SPEC-009",
+  "settings": {"work_log": true},
+  "start": "2026-10-02T09:00",
+  "steps": [
+    {"at": 0, "do": "start"},
+    {"at": 60, "do": "pause"},
+    {"at": 180, "do": "save_note", "text": "Away"},
+    {"at": 240, "do": "resume"}
+  ],
+  "log": [
+    "2026-10-02 09:00 [Pomodoro]",
+    "2026-10-02 09:03 [Pause] Away",
+    "2026-10-02 09:04 [Resume]"
+  ]
+}

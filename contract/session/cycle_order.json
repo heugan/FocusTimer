@@ -1,0 +1,23 @@
+{
+  "name": "The Cycle is P S P S P S P L, with the Long break after 4 Pomodoros",
+  "spec": "SPEC-001",
+  "steps": [
+    {"at": 0, "do": "start", "expect": {"steps": "PSPSPSPL", "step_index": 0, "upcoming_mode": "short"}},
+    {"at": 1500, "do": "tick", "expect": {"mode": "pomodoro", "finished": true, "step_index": 0, "upcoming_mode": "short", "finished_pomodoros": 1}},
+    {"at": 1500, "do": "next", "expect": {"mode": "short", "running": true, "step_index": 1, "upcoming_mode": "pomodoro"}},
+    {"at": 1800, "do": "tick", "expect": {"mode": "short", "finished": true, "step_index": 1, "upcoming_mode": "pomodoro", "finished_pomodoros": 1}},
+    {"at": 1800, "do": "next", "expect": {"mode": "pomodoro", "running": true, "step_index": 2, "upcoming_mode": "short"}},
+    {"at": 3300, "do": "tick", "expect": {"mode": "pomodoro", "finished": true, "step_index": 2, "upcoming_mode": "short", "finished_pomodoros": 2}},
+    {"at": 3300, "do": "next", "expect": {"mode": "short", "running": true, "step_index": 3, "upcoming_mode": "pomodoro"}},
+    {"at": 3600, "do": "tick", "expect": {"mode": "short", "finished": true, "step_index": 3, "upcoming_mode": "pomodoro", "finished_pomodoros": 2}},
+    {"at": 3600, "do": "next", "expect": {"mode": "pomodoro", "running": true, "step_index": 4, "upcoming_mode": "short"}},
+    {"at": 5100, "do": "tick", "expect": {"mode": "pomodoro", "finished": true, "step_index": 4, "upcoming_mode": "short", "finished_pomodoros": 3}},
+    {"at": 5100, "do": "next", "expect": {"mode": "short", "running": true, "step_index": 5, "upcoming_mode": "pomodoro"}},
+    {"at": 5400, "do": "tick", "expect": {"mode": "short", "finished": true, "step_index": 5, "upcoming_mode": "pomodoro", "finished_pomodoros": 3}},
+    {"at": 5400, "do": "next", "expect": {"mode": "pomodoro", "running": true, "step_index": 6, "upcoming_mode": "long"}},
+    {"at": 6900, "do": "tick", "expect": {"mode": "pomodoro", "finished": true, "step_index": 6, "upcoming_mode": "long", "finished_pomodoros": 4}},
+    {"at": 6900, "do": "next", "expect": {"mode": "long", "running": true, "step_index": 7, "upcoming_mode": "pomodoro"}},
+    {"at": 7800, "do": "tick", "expect": {"mode": "long", "finished": true, "step_index": 7, "upcoming_mode": "pomodoro", "finished_pomodoros": 4}},
+    {"at": 7800, "do": "next", "expect": {"mode": "pomodoro", "running": true, "step_index": 0, "upcoming_mode": "short"}}
+  ]
+}

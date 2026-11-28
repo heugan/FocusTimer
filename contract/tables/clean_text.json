@@ -1,0 +1,27 @@
+{
+  "name": "clean_text makes free text safe to show, store and log",
+  "spec": "SPEC-011",
+  "function": "clean_text",
+  "cases": [
+    {"input": "a\nb", "expected": "a b"},
+    {"input": "a\r\nb", "expected": "a b"},
+    {"input": "a\rb", "expected": "a b"},
+    {"input": "a\tb", "expected": "a b"},
+    {"input": "a\u000bb\fc", "expected": "a b c"},
+    {"input": "a\u0085b\u2028c\u2029d", "expected": "a b c d"},
+    {"input": "a\u0000b", "expected": "ab"},
+    {"input": "abc\u202edef", "expected": "abcdef"},
+    {"input": "a\u200bb", "expected": "ab"},
+    {"input": "a\u2066b", "expected": "ab"},
+    {"input": "a\ue000b", "expected": "ab"},
+    {"input": "x | y", "expected": "x / y"},
+    {"input": "  many   spaces  ", "expected": "many spaces"},
+    {"input": "Granska åäö ✅", "expected": "Granska åäö ✅"},
+    {"input": "e\u0301", "expected": "é"},
+    {"input": "👨\u200d👩", "expected": "👨👩"},
+    {"input": "", "expected": ""},
+    {"input": "   ", "expected": ""},
+    {"input": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "expected": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+    {"input": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa word", "expected": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+  ]
+}

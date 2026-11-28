@@ -1,0 +1,22 @@
+{
+  "name": "A skipped last Pomodoro of the Cycle leads to a Short break",
+  "spec": "SPEC-001",
+  "settings": {"pomodoro_min": 1, "short_break_min": 1},
+  "steps": [
+    {"at": 0, "do": "start"},
+    {"at": 60, "do": "tick"},
+    {"at": 60, "do": "next"},
+    {"at": 120, "do": "tick"},
+    {"at": 120, "do": "next"},
+    {"at": 180, "do": "tick"},
+    {"at": 180, "do": "next"},
+    {"at": 240, "do": "tick"},
+    {"at": 240, "do": "next"},
+    {"at": 300, "do": "tick"},
+    {"at": 300, "do": "next"},
+    {"at": 360, "do": "tick"},
+    {"at": 360, "do": "next"},
+    {"at": 390, "do": "tick", "expect": {"mode": "pomodoro", "step_index": 6, "finished_pomodoros": 3, "upcoming_mode": "long"}},
+    {"at": 390, "do": "skip", "expect": {"mode": "short", "running": false, "finished_pomodoros": 3, "step_index": 5, "upcoming_mode": "pomodoro"}}
+  ]
+}

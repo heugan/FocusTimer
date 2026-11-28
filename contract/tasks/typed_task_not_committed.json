@@ -1,0 +1,16 @@
+{
+  "name": "A fresh Pomodoro, Done and Stopped use the Task as typed, even before it is committed",
+  "spec": "SPEC-009",
+  "settings": {"work_log": true},
+  "start": "2026-10-02T09:00",
+  "steps": [
+    {"at": 0, "do": "edit_task", "text": "Draft", "expect": {"task": "Draft"}},
+    {"at": 0, "do": "start"},
+    {"at": 60, "do": "edit_task", "text": "Second", "expect": {"task": "Second"}},
+    {"at": 120, "do": "reset"}
+  ],
+  "log": [
+    "2026-10-02 09:00 [Pomodoro] Draft",
+    "2026-10-02 09:02 [Stopped] 2 min – Second"
+  ]
+}
