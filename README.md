@@ -18,22 +18,34 @@ written in Python with Tkinter (no third-party dependencies).
 - Shortcuts: `Space` start/pause, `R` reset, `N` next/skip, `Esc` leave settings
 
 ## Run
+From the `desktop` folder:
 ```
-py pomodoro.py
+py -m focustimer
 ```
-(or double-click `pomodoro.pyw` to start without a console window)
+(or double-click `desktop\pomodoro.pyw` to start without a console window)
 
 ## Test
+From the `desktop` folder:
 ```
-py -m unittest test_pomodoro.py
+py -m unittest
 ```
+This runs the unit tests, the shared contract in [`contract/`](contract/README.md) and the layer check. The Tk
+smoke tests are skipped when Tk or a display is unavailable.
 
 ## Build a standalone .exe
 ```
 py -m pip install pyinstaller
-.\build.ps1
+.\desktop\build.ps1
 ```
-The result is `dist\Pomodoro.exe`, runnable on Windows without Python installed.
+The result is `desktop\dist\Pomodoro.exe`, runnable on Windows without Python installed.
+
+## Layout
+- `desktop/focustimer/` is the desktop app, a package in four layers ([ADR-0010](docs/adr/ADR-0010-layers-and-ports.md)):
+  `domain` (the rules), `application` (`FocusTimer`, the use cases, and the ports), `infrastructure` (settings file,
+  work log file, sound, folder opener) and `ui` (the Tk views). `__main__.py` wires them together.
+- `desktop/tests/` holds the tests. `desktop/pyproject.toml` describes the package; it has no dependencies.
+- `contract/` holds the scenarios and tables that every app must pass ([ADR-0011](docs/adr/ADR-0011-shared-contract-scenarios.md)).
+  A web app will be added next to the desktop app ([ADR-0009](docs/adr/ADR-0009-desktop-and-pwa.md)).
 
 ## Docs
 Specs (work items) and Architecture Decision Records live in [`docs/`](docs/README.md).
