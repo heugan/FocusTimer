@@ -2,9 +2,7 @@
 
 from __future__ import annotations
 
-import json
 from dataclasses import asdict, dataclass, fields
-from pathlib import Path
 
 from .session import LONG, POMODORO, SHORT
 
@@ -30,32 +28,23 @@ class Settings:
                 LONG: self.long_break_min}[mode]
 
     @classmethod
-    def load(cls, path: Path | None = None) -> "Settings":
-        from ..infrastructure.paths import settings_path
-        path = path or settings_path()
-        try:
-            data = json.loads(path.read_text(encoding="utf-8"))
-            defaults = cls()
-            values = {}
-            for f in fields(cls):
-                default = getattr(defaults, f.name)
-                v = data.get(f.name, default)
-                if isinstance(default, bool):
-                    ok = isinstance(v, bool)
-                elif isinstance(default, int):
-                    ok = isinstance(v, int) and not isinstance(v, bool) and v >= 1
-                else:
-                    ok = v in SOUND_NAMES
-                values[f.name] = v if ok else default
-            return cls(**values)
-        except (OSError, ValueError, TypeError, AttributeError):
+    def from_dict(cls, data: object) -> "Settings":
+        """Settings from stored data. A missing or invalid value falls back to its default."""
+        if not isinstance(data, dict):
             return cls()
+        defaults = cls()
+        values = {}
+        for f in fields(cls):
+            default = getattr(defaults, f.name)
+            v = data.get(f.name, default)
+            if isinstance(default, bool):  # before int: bool is a subclass of int
+                ok = isinstance(v, bool)
+            elif isinstance(default, int):
+                ok = isinstance(v, int) and not isinstance(v, bool) and v >= 1
+            else:
+                ok = v in SOUND_NAMES
+            values[f.name] = v if ok else default
+        return cls(**values)
 
-    def save(self, path: Path | None = None) -> None:
-        from ..infrastructure.paths import settings_path
-        path = path or settings_path()
-        try:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(json.dumps(asdict(self), indent=2), encoding="utf-8")
-        except OSError:
-            pass
+    def to_dict(self) -> dict:
+        return asdict(self)

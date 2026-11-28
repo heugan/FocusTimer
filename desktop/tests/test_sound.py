@@ -1,10 +1,13 @@
 import io
+import tempfile
 import unittest
 import wave
 from array import array
+from pathlib import Path
 
 from focustimer.domain.settings import SOUND_NAMES, Settings
-from focustimer.infrastructure.sound import SAMPLE_RATE, make_wav
+from focustimer.infrastructure import sound
+from focustimer.infrastructure.sound import SAMPLE_RATE, SYNTHS, WinsoundOutput, make_wav
 
 
 class SoundTests(unittest.TestCase):
@@ -24,6 +27,24 @@ class SoundTests(unittest.TestCase):
             return max(abs(x) for x in data)
         self.assertAlmostEqual(peak(50) / peak(100), 0.5, delta=0.01)
         self.assertEqual(Settings().volume, 50)
+
+    def test_every_sound_name_in_the_catalogue_has_a_synth(self):
+        self.assertEqual(tuple(SYNTHS), SOUND_NAMES)
+
+
+class WinsoundOutputTests(unittest.TestCase):
+    def test_prepare_writes_each_wav_once_into_its_folder(self):
+        with tempfile.TemporaryDirectory() as d:
+            output = WinsoundOutput(Path(d))
+            path = output.prepare("chime", 1, 50)
+            self.assertEqual(path, Path(d) / "chime_1s_50.wav")
+            self.assertTrue(path.is_file())
+            path.unlink()
+            self.assertEqual(output.prepare("chime", 1, 50), path)  # cached, not written again
+            self.assertFalse(path.exists())
+
+    def test_reports_whether_it_can_play(self):
+        self.assertEqual(WinsoundOutput().available, sound.winsound is not None)
 
 
 if __name__ == "__main__":

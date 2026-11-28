@@ -1,36 +1,29 @@
-"""The Work log as monthly text files in Documents (ADR-0007)."""
+"""The Work log as monthly text files in <Documents>\\FocusTimer (ADR-0007)."""
 
 from __future__ import annotations
 
 from datetime import datetime
 from pathlib import Path
-from typing import Callable
 
-from ..domain.text import clean_text
-from .paths import documents_path
+from .paths import work_log_folder
 
 
-class WorkLog:
-    """Append-only monthly work log with an injectable wall clock and folder."""
+class WorkLogFile:
+    """`WorkLogSink` that appends to one UTF-8 file per calendar month."""
 
-    def __init__(self, folder: Path | None = None, clock: Callable[[], datetime] = datetime.now):
-        self.folder = folder or documents_path() / "FocusTimer"
-        self.clock = clock
+    def __init__(self, folder: Path | None = None):
+        self.folder = folder or work_log_folder()
 
-    @staticmethod
-    def format_line(event: str, text: str = "", when: datetime | None = None) -> str:
-        when = when or datetime.now()
-        text = clean_text(text)
-        suffix = f" {text}" if text else ""
-        return f"{when:%Y-%m-%d %H:%M} [{event}]{suffix}"
+    def path_for(self, when: datetime) -> Path:
+        """The file of the month of `when`. The name comes only from the date."""
+        return self.folder / f"worklog-{when:%Y-%m}.txt"
 
-    def write(self, event: str, text: str = "") -> bool:
-        when = self.clock()
-        path = self.folder / f"worklog-{when:%Y-%m}.txt"
+    def write(self, when: datetime, line: str) -> bool:
+        path = self.path_for(when)
         try:
             path.parent.mkdir(parents=True, exist_ok=True)
             with path.open("a", encoding="utf-8", newline="\n") as file:
-                file.write(self.format_line(event, text, when) + "\n")
+                file.write(line + "\n")
             return True
         except OSError:
             return False

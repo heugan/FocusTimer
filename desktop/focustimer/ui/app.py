@@ -2,26 +2,30 @@
 
 from __future__ import annotations
 
-import os
 import tkinter as tk
 from dataclasses import fields
+from datetime import datetime
 
 from ..domain.session import LONG, POMODORO, SHORT, PomodoroSession, format_time
 from ..domain.settings import SOUND_LABELS, Settings
 from ..domain.text import TEXT_LIMIT, clean_text
-from ..infrastructure.sound import SoundPlayer
-from ..infrastructure.worklog_file import WorkLog
+from ..application.ports import FolderOpener, SettingsStore, SoundOutput, WallClock, WorkLogSink
+from ..domain.worklog import format_line, minutes_text
 from .theme import (FONT, HEIGHT, INK, INK_SOFT, MODE_LABELS, PANEL, STATUS, TASK_LAYOUT_HEIGHT, THEMES, WIDTH,
                     _blend, _round_rect)
 
 
 class PomodoroApp:
-    def __init__(self, root: tk.Tk):
+    def __init__(self, root: tk.Tk, settings_store: SettingsStore, work_log: WorkLogSink, sound: SoundOutput,
+                 folder_opener: FolderOpener, wall_clock: WallClock = datetime.now):
         self.root = root
-        self.settings = Settings.load()
+        self.settings_store = settings_store
+        self.settings = settings_store.load()
         self.session = PomodoroSession(self.settings)
-        self.player = SoundPlayer()
-        self.work_log = WorkLog()
+        self.player = sound
+        self.work_log = work_log
+        self.folder_opener = folder_opener
+        self.wall_clock = wall_clock
         self.sound_playing = None  # after-id that clears the "Stop" state
         self.k = root.winfo_fpixels("1i") / 96  # DPI scale for canvas coordinates
         self.view = "timer"
@@ -194,12 +198,11 @@ class PomodoroApp:
 
     def _log(self, event: str, text: str = "") -> None:
         if self.settings.work_log:
-            self.work_log.write(event, text)
+            when = self.wall_clock()
+            self.work_log.write(when, format_line(when, event, text))
 
     def _stop_text(self) -> str:
-        ran = self.session.elapsed_minutes()
-        task = self._task_text()
-        return f"{ran} min – {task}" if task else f"{ran} min"
+        return minutes_text(self.session.elapsed_minutes(), self._task_text())
 
     def _clear_note(self) -> None:
         self.current_note = ""
@@ -355,8 +358,9 @@ class PomodoroApp:
                        bg=PANEL, fg=INK, activebackground=PANEL, font=(FONT, 10),
                        highlightthickness=0).grid(row=row, column=0, columnspan=2, sticky="w", pady=3)
         row += 1
-        tk.Button(body, text="Open log folder", command=self.open_log_folder, bg="white", relief="flat",
-                  cursor="hand2").grid(row=row, column=0, columnspan=2, sticky="w", pady=3)
+        if self.folder_opener.available:
+            tk.Button(body, text="Open log folder", command=self.open_log_folder, bg="white", relief="flat",
+                      cursor="hand2").grid(row=row, column=0, columnspan=2, sticky="w", pady=3)
 
         footer = tk.Frame(f, bg=PANEL)
         footer.pack(side="bottom", fill="x", padx=28, pady=18)
@@ -372,19 +376,14 @@ class PomodoroApp:
 
     def show_timer(self):
         self.apply_settings()
-        self.settings.save()
+        self.settings_store.save(self.settings)
         self.settings_view.pack_forget()
         self.canvas.pack()
         self.view = "timer"
         self.refresh()
 
     def open_log_folder(self) -> None:
-        try:
-            self.work_log.folder.mkdir(parents=True, exist_ok=True)
-            if hasattr(os, "startfile"):
-                os.startfile(self.work_log.folder)
-        except OSError:
-            pass
+        self.folder_opener.open()
 
     # --- actions
     def toggle(self):
@@ -474,7 +473,7 @@ class PomodoroApp:
         self.stop_sound()
         self.cancel_interruption_panel()
         self.apply_settings()
-        self.settings.save()
+        self.settings_store.save(self.settings)
         self.root.destroy()
 
     # --- sound

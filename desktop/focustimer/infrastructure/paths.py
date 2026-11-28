@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import tempfile
 import uuid
 from pathlib import Path
 
@@ -10,6 +11,15 @@ from pathlib import Path
 def settings_path() -> Path:
     base = os.environ.get("APPDATA") or Path.home()
     return Path(base) / "Pomodoro" / "settings.json"
+
+
+def sound_cache_folder() -> Path:
+    """Where the synthesized WAV files are kept for winsound."""
+    return Path(tempfile.gettempdir()) / "Pomodoro"
+
+
+def work_log_folder() -> Path:
+    return documents_path() / "FocusTimer"
 
 
 def documents_path() -> Path:

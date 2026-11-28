@@ -10,7 +10,7 @@ except ImportError:  # Python built without Tk
 from focustimer.domain.session import POMODORO, PomodoroSession
 from focustimer.domain.settings import Settings
 
-from .fakes import FakeClock, RecordingLog
+from .fakes import FakeClock, FakeFolderOpener, MemorySettingsStore, RecordingLog, SilentSound
 
 if tk is not None:
     from focustimer.ui.app import PomodoroApp
@@ -26,12 +26,12 @@ class WorkLogAppTests(unittest.TestCase):
         except tk.TclError as error:
             self.skipTest(f"Tk is unavailable: {error}")
         self.root.withdraw()
-        self.app = PomodoroApp(self.root)
+        self.log = RecordingLog()
+        self.app = PomodoroApp(self.root, MemorySettingsStore(), self.log, SilentSound(available=False),
+                               FakeFolderOpener())
         self.clock = FakeClock()
         self.app.settings = Settings(work_log=True)
         self.app.session = PomodoroSession(self.app.settings, clock=self.clock)
-        self.log = RecordingLog()
-        self.app.work_log = self.log
         self.app._set_task_layout()
 
     def tearDown(self):

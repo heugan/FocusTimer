@@ -1,38 +1,33 @@
-import tempfile
 import unittest
-from pathlib import Path
 
-from focustimer.domain.settings import Settings
+from focustimer.domain.session import LONG, POMODORO, SHORT
+from focustimer.domain.settings import SOUND_LABELS, SOUND_NAMES, Settings
 
 
 class SettingsTests(unittest.TestCase):
-    def test_roundtrip_and_corrupt_fallback(self):
-        with tempfile.TemporaryDirectory() as d:
-            path = Path(d) / "sub" / "settings.json"
-            self.assertEqual(Settings.load(path), Settings())  # missing
-            Settings(pomodoro_min=50, short_break_min=10).save(path)
-            self.assertEqual(Settings.load(path).pomodoro_min, 50)
-            path.write_text("{not json", encoding="utf-8")
-            self.assertEqual(Settings.load(path), Settings())
-            path.write_text('{"pomodoro_min": -3, "long_break_min": "x"}', encoding="utf-8")
-            self.assertEqual(Settings.load(path), Settings())
-            Settings(sound="alarm", sound_seconds=10, volume=80).save(path)
-            loaded = Settings.load(path)
-            self.assertEqual((loaded.sound, loaded.sound_seconds, loaded.volume), ("alarm", 10, 80))
-            path.write_text('{"pomodoro_min": 30}', encoding="utf-8")  # older file without new keys
-            self.assertEqual(Settings.load(path), Settings(pomodoro_min=30))
-            path.write_text('{"sound": "trumpet", "sound_seconds": true}', encoding="utf-8")
-            self.assertEqual(Settings.load(path), Settings())
+    """The per-field fallback is also covered by contract/tables/settings.json."""
 
-    def test_work_log_is_off_by_default_and_loads_from_old_settings(self):
-        with tempfile.TemporaryDirectory() as d:
-            path = Path(d) / "settings.json"
-            path.write_text('{"pomodoro_min": 30}', encoding="utf-8")
-            self.assertFalse(Settings.load(path).work_log)
-            Settings(work_log=True).save(path)
-            self.assertTrue(Settings.load(path).work_log)
-            path.write_text('{"work_log": 1}', encoding="utf-8")
-            self.assertFalse(Settings.load(path).work_log)
+    def test_from_dict_keeps_valid_values_and_replaces_invalid_ones(self):
+        loaded = Settings.from_dict({"pomodoro_min": 50, "long_break_min": "x", "sound": "alarm", "unknown": 1})
+        self.assertEqual(loaded, Settings(pomodoro_min=50, sound="alarm"))
+
+    def test_from_dict_of_something_else_than_an_object_gives_defaults(self):
+        for data in ([1, 2], "text", 3, None):
+            with self.subTest(data=data):
+                self.assertEqual(Settings.from_dict(data), Settings())
+
+    def test_to_dict_round_trips(self):
+        settings = Settings(pomodoro_min=40, sound="digital", work_log=True)
+        self.assertEqual(Settings.from_dict(settings.to_dict()), settings)
+
+    def test_minutes_for_each_mode(self):
+        settings = Settings(pomodoro_min=30, short_break_min=4, long_break_min=20)
+        self.assertEqual([settings.minutes_for(m) for m in (POMODORO, SHORT, LONG)], [30, 4, 20])
+
+    def test_sound_catalogue(self):
+        self.assertEqual(SOUND_NAMES, ("chime", "alarm", "digital"))
+        self.assertEqual(SOUND_LABELS["digital"], "Digital beep")
+        self.assertIn(Settings().sound, SOUND_NAMES)
 
 
 if __name__ == "__main__":

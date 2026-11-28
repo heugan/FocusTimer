@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import io
 import math
-import tempfile
 import wave
 from array import array
 from pathlib import Path
+
+from .paths import sound_cache_folder
 
 try:
     import winsound
@@ -91,11 +92,15 @@ def make_wav(name: str, seconds: float, volume: int = 100) -> bytes:
     return out.getvalue()
 
 
-class SoundPlayer:
-    """Plays synthesized sounds asynchronously (winsound can't play from memory async)."""
+class WinsoundOutput:
+    """`SoundOutput` that plays synthesized sounds asynchronously with winsound.
 
-    def __init__(self):
-        self.dir = Path(tempfile.gettempdir()) / "Pomodoro"
+    winsound can't play from memory asynchronously, so each sound is written once to
+    a WAV file in the temp folder. Without winsound (not Windows) nothing plays."""
+
+    def __init__(self, folder: Path | None = None):
+        self.dir = folder or sound_cache_folder()
+        self.available = winsound is not None
         self.cache: dict[tuple[str, int, int], Path] = {}
 
     def prepare(self, name: str, seconds: int, volume: int) -> Path | None:
