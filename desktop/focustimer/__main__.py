@@ -5,11 +5,12 @@ Run with:  py -m focustimer  (from the desktop folder)
 
 import tkinter as tk
 
+from focustimer.application.focus_timer import FocusTimer
 from focustimer.infrastructure.folder import ExplorerFolderOpener
 from focustimer.infrastructure.settings_file import JsonSettingsStore
 from focustimer.infrastructure.sound import WinsoundOutput
 from focustimer.infrastructure.worklog_file import WorkLogFile
-from focustimer.ui.app import PomodoroApp
+from focustimer.ui.app import PomodoroApp, WindowAttention
 
 
 def main():
@@ -18,9 +19,16 @@ def main():
         ctypes.windll.shcore.SetProcessDpiAwareness(1)
     except Exception:
         pass
-    work_log = WorkLogFile()
     root = tk.Tk()
-    PomodoroApp(root, JsonSettingsStore(), work_log, WinsoundOutput(), ExplorerFolderOpener(work_log.folder))
+    work_log = WorkLogFile()
+    timer = FocusTimer(
+        settings_store=JsonSettingsStore(),
+        work_log=work_log,
+        sound=WinsoundOutput(),
+        attention=WindowAttention(root),
+        folder_opener=ExplorerFolderOpener(work_log.folder),
+    )
+    PomodoroApp(root, timer)
     root.mainloop()
 
 

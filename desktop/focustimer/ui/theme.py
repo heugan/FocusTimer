@@ -16,19 +16,20 @@ INK, INK_SOFT, PANEL = "#1f3a5f", "#4a6382", "#f6f8fb"
 FONT = "Segoe UI"
 WIDTH, HEIGHT = 400, 520  # logical pixels at 96 dpi
 TASK_LAYOUT_HEIGHT = 70
+NOTICE = "Don't enter personal data – the log is stored unencrypted in Documents\\FocusTimer."
 STATUS = {POMODORO: "Focus", SHORT: "Short break – stretch your legs", LONG: "Long break – well done"}
 
 
-def _rgb(color: str) -> tuple[int, int, int]:
+def rgb(color: str) -> tuple[int, int, int]:
     return tuple(int(color[i:i + 2], 16) for i in (1, 3, 5))
 
 
-def _blend(c1: str, c2: str, t: float) -> str:
+def blend(c1: str, c2: str, t: float) -> str:
     """Mix two hex colors: t=0 gives c1, t=1 gives c2."""
-    return "#%02x%02x%02x" % tuple(round(a + (b - a) * t) for a, b in zip(_rgb(c1), _rgb(c2)))
+    return "#%02x%02x%02x" % tuple(round(a + (b - a) * t) for a, b in zip(rgb(c1), rgb(c2)))
 
 
-def _round_rect(x1, y1, x2, y2, r):
+def round_rect(x1, y1, x2, y2, r):
     """Points for a rounded rectangle drawn as a smoothed canvas polygon."""
     r = max(0, min(r, (x2 - x1) / 2, (y2 - y1) / 2))
     return [x1 + r, y1, x2 - r, y1, x2, y1, x2, y1 + r, x2, y2 - r, x2, y2,

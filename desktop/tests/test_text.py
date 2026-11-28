@@ -1,6 +1,6 @@
 import unittest
 
-from focustimer.domain.text import clean_text
+from focustimer.domain.text import clean_text, clean_typing
 
 
 class CleanTextTests(unittest.TestCase):
@@ -29,6 +29,13 @@ class CleanTextTests(unittest.TestCase):
         self.assertEqual(clean_text("a" * 500), "a" * 200)
         self.assertEqual(clean_text("a" * 199 + " word"), "a" * 199)
         self.assertEqual(clean_text("abcdef", limit=5), "abcde")
+
+
+    def test_clean_typing_keeps_one_pending_space(self):
+        self.assertEqual(clean_typing("Two words "), "Two words ")
+        self.assertEqual(clean_typing("Two  "), "Two ")
+        self.assertEqual(clean_typing("   "), "")
+        self.assertEqual(clean_typing("a" * 200 + " "), "a" * 200)
 
 
 if __name__ == "__main__":

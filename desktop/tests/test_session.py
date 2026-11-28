@@ -1,6 +1,6 @@
 import unittest
 
-from focustimer.domain.session import LONG, POMODORO, SHORT, PomodoroSession, format_time
+from focustimer.domain.session import LONG, POMODORO, SHORT, PomodoroSession, format_time, whole_seconds
 from focustimer.domain.settings import Settings
 
 from .fakes import FakeClock
@@ -94,6 +94,26 @@ class SessionTests(unittest.TestCase):
         s.start()
         self.clock.now += 60
         self.assertEqual(s.elapsed_minutes(), 3)
+
+    def test_started_and_upcoming_mode(self):
+        s = self.session
+        self.assertFalse(s.started)
+        self.assertEqual(s.upcoming_mode(), SHORT)
+        s.start()
+        self.clock.now += 1
+        self.assertTrue(s.started)
+        s.reset()
+        for _ in range(3):  # pomodoros 1 to 3, each followed by its short break
+            self.run_out()
+            s.advance()
+            self.assertEqual(s.upcoming_mode(), POMODORO)
+            self.run_out()
+            s.advance()
+        self.assertEqual((s.mode, s.finished_pomodoros), (POMODORO, 3))
+        self.assertEqual(s.upcoming_mode(), LONG)  # "Next: Long Break" during the 4th pomodoro
+
+    def test_whole_seconds_round_up_as_shown(self):
+        self.assertEqual([whole_seconds(x) for x in (0, 0.5, 59.2, 60, 1499.01)], [0, 1, 60, 60, 1500])
 
     def test_format_time(self):
         self.assertEqual(format_time(1500), "25:00")

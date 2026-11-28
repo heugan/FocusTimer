@@ -9,6 +9,8 @@ if TYPE_CHECKING:
     from .settings import Settings
 
 POMODORO, SHORT, LONG = "pomodoro", "short", "long"
+MODES = (POMODORO, SHORT, LONG)
+STEP_LETTERS = {POMODORO: "P", SHORT: "S", LONG: "L"}  # the Cycle as a string, e.g. "PSPSPSPL"
 
 
 class PomodoroSession:
@@ -32,6 +34,11 @@ class PomodoroSession:
         if self.running:
             return max(0.0, self._end - self.clock())
         return self._remaining
+
+    @property
+    def started(self) -> bool:
+        """Whether any time has run in this Period."""
+        return self.remaining < self.duration()
 
     def start(self) -> None:
         if not self.running and self._remaining > 0:
@@ -58,6 +65,13 @@ class PomodoroSession:
             return POMODORO
         n = self.settings.pomodoros_before_long
         return LONG if self.finished_pomodoros % n == 0 else SHORT
+
+    def upcoming_mode(self) -> str:
+        """Mode of the Step after the current one, as "Next: …" shows it."""
+        if self.finished or self.mode != POMODORO:
+            return self.next_mode()
+        n = self.settings.pomodoros_before_long
+        return LONG if (self.finished_pomodoros + 1) % n == 0 else SHORT
 
     def advance(self) -> None:
         """Go to the next period: "Next" after a finished period, "Skip" otherwise.
@@ -108,6 +122,11 @@ class PomodoroSession:
         return steps, index
 
 
+def whole_seconds(seconds: float) -> int:
+    """Seconds rounded up, as the timer shows them, so 0:00 appears only at the very end."""
+    return int(seconds + 0.999)
+
+
 def format_time(seconds: float) -> str:
-    total = int(seconds + 0.999)  # round up so 0:00 appears only at the very end
+    total = whole_seconds(seconds)
     return f"{total // 60:02d}:{total % 60:02d}"
