@@ -1,7 +1,7 @@
 ---
 id: ADR-0001
 title: Python + Tkinter, single file, no dependencies
-status: Accepted
+status: Superseded by ADR-0009
 date: 2026-09-30
 specs: [SPEC-001]
 ---

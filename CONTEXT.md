@@ -1,6 +1,6 @@
 # FocusTimer
 
-A desktop Pomodoro timer that runs focused work intervals and breaks in a fixed cycle, with an opt-in task feature for finding your way back after interruptions.
+A Pomodoro timer, as a Windows desktop app and a web app (ADR-0009), that runs focused work intervals and breaks in a fixed cycle, with an opt-in task feature for finding your way back after interruptions.
 
 ## Language
 
