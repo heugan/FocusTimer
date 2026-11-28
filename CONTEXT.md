@@ -66,7 +66,7 @@ A Task the user has marked as done with ✓. Completing a Task does not affect t
 _Avoid_: Finished, done (for Tasks)
 
 **Interruption**:
-A Pause during a running Pomodoro, which offers the user a Note. Pausing a Break is not an Interruption.
+A Pause during a running Pomodoro. It lasts until the user Resumes or Switches, and it may get a Note. Pausing a Break is not an Interruption.
 _Avoid_: Pause (when the Note matters), break
 
 **Note**:
@@ -78,11 +78,11 @@ Replacing the current Task with another while a Pomodoro is running. Any change 
 _Avoid_: Change task, edit (for this sense)
 
 **Park**:
-To set the current Task and its Note aside on the parked stack so that another Task can become current.
+To set the current Task and its Note aside on the parked stack so that another Task can become current. A Task appears on the stack at most once: parking it again replaces the old entry.
 _Avoid_: Shelve, suspend, save
 
 **Return**:
-To make a parked Task current again, together with its Note. Does not affect the timer.
+To make a parked Task current again, together with its Note, which takes it off the stack. The Task that was current is Parked. Does not affect the timer.
 _Avoid_: Resume (for Tasks), restore, unpark
 
 **Work log**:
