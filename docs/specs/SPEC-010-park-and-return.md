@@ -7,7 +7,7 @@ labels: [logic, ui, log]
 created: 2026-10-02
 completed:
 adr: [ADR-0007, ADR-0008]
-depends_on: [SPEC-009, SPEC-011]
+depends_on: [SPEC-009, SPEC-011, SPEC-012]
 ---
 
 # SPEC-010: Switch to another task on interruption, and return to parked tasks

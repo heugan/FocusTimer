@@ -13,7 +13,8 @@
 | [SPEC-009](SPEC-009-tasks-and-work-log.md) | Current task, interruption note and work log (opt-in) | Done | High | logic, ui, settings, log | [0007](../adr/ADR-0007-work-log-format-and-location.md), [0008](../adr/ADR-0008-task-state-and-opt-in.md) |
 | [SPEC-010](SPEC-010-park-and-return.md) | Switch to another task on interruption, and return to parked tasks | Todo | Medium | logic, ui, log | [0007](../adr/ADR-0007-work-log-format-and-location.md), [0008](../adr/ADR-0008-task-state-and-opt-in.md) |
 | [SPEC-011](SPEC-011-safe-text-input.md) | Safe free-text input and personal-data notice | Done | High | security, logic, ui | [0007](../adr/ADR-0007-work-log-format-and-location.md), [0008](../adr/ADR-0008-task-state-and-opt-in.md) |
+| [SPEC-012](SPEC-012-layered-package-and-contract.md) | Split the desktop app into a layered package and add the shared contract | Todo | High | architecture, logic, tests | [0009](../adr/ADR-0009-desktop-and-pwa.md), [0010](../adr/ADR-0010-layers-and-ports.md), [0011](../adr/ADR-0011-shared-contract-scenarios.md) |
 
-Suggested order: SPEC-011 → SPEC-009 → SPEC-010.
+Suggested order: SPEC-012 → SPEC-010.
 
-Next free ID: **SPEC-012**
+Next free ID: **SPEC-013**
