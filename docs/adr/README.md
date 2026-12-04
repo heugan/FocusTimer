@@ -13,5 +13,7 @@
 | [ADR-0009](ADR-0009-desktop-and-pwa.md) | Two applications, a Python desktop app and a TypeScript PWA | Accepted | 2026-11-28 |
 | [ADR-0010](ADR-0010-layers-and-ports.md) | Layered package with domain, application, infrastructure and UI | Accepted | 2026-11-28 |
 | [ADR-0011](ADR-0011-shared-contract-scenarios.md) | Shared contract scenarios as JSON, run by both test suites | Accepted | 2026-11-28 |
+| [ADR-0012](ADR-0012-web-toolchain-and-hosting.md) | Web app in plain TypeScript with Vite, hosted on GitHub Pages | Accepted | 2026-12-04 |
+| [ADR-0013](ADR-0013-web-storage.md) | Web storage for settings and the running Period, no Work log in the web app yet | Accepted | 2026-12-04 |
 
-Next free ID: **ADR-0012**
+Next free ID: **ADR-0014**

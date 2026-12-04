@@ -13,8 +13,10 @@
 | [SPEC-009](SPEC-009-tasks-and-work-log.md) | Current task, interruption note and work log (opt-in) | Done | High | logic, ui, settings, log | [0007](../adr/ADR-0007-work-log-format-and-location.md), [0008](../adr/ADR-0008-task-state-and-opt-in.md) |
 | [SPEC-010](SPEC-010-park-and-return.md) | Switch to another task on interruption, and return to parked tasks | Todo | Medium | logic, ui, log | [0007](../adr/ADR-0007-work-log-format-and-location.md), [0008](../adr/ADR-0008-task-state-and-opt-in.md) |
 | [SPEC-011](SPEC-011-safe-text-input.md) | Safe free-text input and personal-data notice | Done | High | security, logic, ui | [0007](../adr/ADR-0007-work-log-format-and-location.md), [0008](../adr/ADR-0008-task-state-and-opt-in.md) |
-| [SPEC-012](SPEC-012-layered-package-and-contract.md) | Split the desktop app into a layered package and add the shared contract | In Review | High | architecture, logic, tests | [0009](../adr/ADR-0009-desktop-and-pwa.md), [0010](../adr/ADR-0010-layers-and-ports.md), [0011](../adr/ADR-0011-shared-contract-scenarios.md) |
+| [SPEC-012](SPEC-012-layered-package-and-contract.md) | Split the desktop app into a layered package and add the shared contract | Done | High | architecture, logic, tests | [0009](../adr/ADR-0009-desktop-and-pwa.md), [0010](../adr/ADR-0010-layers-and-ports.md), [0011](../adr/ADR-0011-shared-contract-scenarios.md) |
+| [SPEC-013](SPEC-013-web-app-timer.md) | Web app with the timer, cycle, sounds and settings | Backlog | High | web, logic, ui, sound, settings | [0012](../adr/ADR-0012-web-toolchain-and-hosting.md), [0013](../adr/ADR-0013-web-storage.md) |
+| [SPEC-014](SPEC-014-contract-rule-fixes.md) | Settle the rule differences found by the contract | Todo | High | logic, ui, log, settings | [0011](../adr/ADR-0011-shared-contract-scenarios.md) |
 
-Suggested order: SPEC-012 → SPEC-010.
+Suggested order: SPEC-014 → SPEC-013. SPEC-010 is desktop-only and can come before or after SPEC-013.
 
-Next free ID: **SPEC-013**
+Next free ID: **SPEC-015**

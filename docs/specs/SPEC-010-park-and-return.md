@@ -35,8 +35,8 @@ Everything here applies only when the work log feature ([SPEC-009](SPEC-009-task
 - In the terms of [CONTEXT.md](../../CONTEXT.md), **Switch to…** is a **Park** followed by a **Switch**.
 - `Esc` cancels Switch to and leaves the Pomodoro interrupted.
 
-### Design question to settle before implementation
-The interruption note and the target task must not share an ambiguous meaning. The default design keeps them separate: the first field explains where to resume, and the **New task** field names the task to switch to. If a single field is preferred instead, the label must make clear that its text becomes the new task rather than merely an interruption reason.
+### Decision: two separate fields (settled 2026-11-28)
+The interruption Note and the target Task have different meanings in the Work log (`[Park] … | You were: <note>` and `[Switch] <new task>`), so they get separate fields. The first field, **"Note interruption (optional)"**, says where to resume. The **"New task"** field, shown after **Switch to…**, names the Task to switch to. A single shared field was rejected because it would blur the two meanings.
 
 ### Parked tasks
 - Parked tasks form a **stack**, with the most recently parked first. Each entry holds `task`, `note` and `parked_at` (local time, ISO `YYYY-MM-DDTHH:mm`).
