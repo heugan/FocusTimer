@@ -30,7 +30,7 @@ One run of the countdown in a Step, from full duration to zero. A Reset starts a
 _Avoid_: Interval, timer (for this sense)
 
 **Session**:
-Everything that happens during one run of the app, from launch to close. The finished-Pomodoro count belongs to the Session.
+Everything that happens during one run of the app, from launch to close. The finished-Pomodoro count belongs to the Session. In the web app, reloading the page continues the Session and closing the tab or app ends it (ADR-0013).
 _Avoid_: Cycle (they are different), day
 
 **Finished**:

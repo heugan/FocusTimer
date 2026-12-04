@@ -1,11 +1,11 @@
 ---
 id: SPEC-012
 title: Split the desktop app into a layered package and add the shared contract
-status: In Review
+status: Done
 priority: High
 labels: [architecture, logic, tests]
 created: 2026-11-28
-completed:
+completed: 2026-12-04
 adr: [ADR-0009, ADR-0010, ADR-0011]
 ---
 
@@ -87,10 +87,10 @@ The layout is flat (`desktop/focustimer/`, not `desktop/src/focustimer/`), so `p
 - Changing where settings, sounds or the Work log are stored.
 
 ## Acceptance criteria
-- [ ] `pomodoro.py` and `pomodoro.pyw` at the root are gone. `py -m focustimer` and `desktop/pomodoro.pyw` start the app
-- [ ] All behaviour in SPEC-001 to SPEC-009 and SPEC-011 is unchanged, checked manually in the running app
-- [ ] Settings and Work log files are read from and written to the same places as before
-- [ ] `desktop/build.ps1` produces a working `Pomodoro.exe`
+- [x] `pomodoro.py` and `pomodoro.pyw` at the root are gone. `py -m focustimer` and `desktop/pomodoro.pyw` start the app
+- [x] All behaviour in SPEC-001 to SPEC-009 and SPEC-011 is unchanged, checked manually in the running app
+- [x] Settings and Work log files are read from and written to the same places as before
+- [x] `desktop/build.ps1` produces a working `Pomodoro.exe`
 - [x] `TaskBoard` exists in `domain`, and `FocusTimer` in `application`. `PomodoroApp` contains no logging rules
 - [x] The logging rules are tested without creating a Tk window
 - [x] `contract/README.md` defines the vocabulary, and scenarios and tables exist for the behaviour listed above
@@ -109,7 +109,7 @@ The layout is flat (`desktop/focustimer/`, not `desktop/src/focustimer/`), so `p
 
 ### Findings from writing the scenarios (2026-11-28)
 The scenarios describe today's behaviour. None of these was changed; each needs a decision before the behaviour
-changes, and then a change to its scenario and to both apps.
+changes, and then a change to its scenario and to both apps. They are settled in [SPEC-014](SPEC-014-contract-rule-fixes.md).
 
 1. **Next into a Pomodoro writes no `[Pomodoro]` line.** SPEC-008 makes Next start the following Period. When that
    Period is a Pomodoro, no `[Pomodoro]` line is written, although SPEC-009 logs the start of every fresh Pomodoro;
