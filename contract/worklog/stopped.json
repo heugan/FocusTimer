@@ -1,0 +1,32 @@
+{
+  "name": "A started Pomodoro left by Skip, Reset or a Mode change writes [Stopped] with the minutes actually run",
+  "spec": "SPEC-009",
+  "settings": {"work_log": true},
+  "start": "2026-10-02T09:00",
+  "steps": [
+    {"at": 0, "do": "set_task", "text": "Issue 456"},
+    {"at": 0, "do": "start"},
+    {"at": 125, "do": "pause"},
+    {"at": 125, "do": "cancel_note"},
+    {"at": 725, "do": "resume"},
+    {"at": 785, "do": "skip", "expect": {"mode": "short"}},
+    {"at": 785, "do": "select_mode", "mode": "pomodoro"},
+    {"at": 785, "do": "start"},
+    {"at": 845, "do": "reset"},
+    {"at": 845, "do": "start"},
+    {"at": 904, "do": "select_mode", "mode": "long", "expect": {"mode": "long"}},
+    {"at": 904, "do": "select_mode", "mode": "pomodoro"},
+    {"at": 904, "do": "reset"},
+    {"at": 904, "do": "skip"}
+  ],
+  "log": [
+    "2026-10-02 09:00 [Pomodoro] Issue 456",
+    "2026-10-02 09:02 [Pause]",
+    "2026-10-02 09:12 [Resume]",
+    "2026-10-02 09:13 [Stopped] 3 min – Issue 456",
+    "2026-10-02 09:13 [Pomodoro] Issue 456",
+    "2026-10-02 09:14 [Stopped] 1 min – Issue 456",
+    "2026-10-02 09:14 [Pomodoro] Issue 456",
+    "2026-10-02 09:15 [Stopped] 0 min – Issue 456"
+  ]
+}

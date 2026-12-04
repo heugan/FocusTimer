@@ -1,0 +1,19 @@
+{
+  "name": "Starting a fresh Pomodoro writes [Pomodoro] with the Task, or alone",
+  "spec": "SPEC-009",
+  "settings": {"work_log": true},
+  "start": "2026-10-02T09:00",
+  "steps": [
+    {"at": 0, "do": "set_task", "text": "Issue 123"},
+    {"at": 0, "do": "start"},
+    {"at": 60, "do": "reset"},
+    {"at": 60, "do": "complete_task"},
+    {"at": 60, "do": "start"}
+  ],
+  "log": [
+    "2026-10-02 09:00 [Pomodoro] Issue 123",
+    "2026-10-02 09:01 [Stopped] 1 min – Issue 123",
+    "2026-10-02 09:01 [Complete] Issue 123",
+    "2026-10-02 09:01 [Pomodoro]"
+  ]
+}

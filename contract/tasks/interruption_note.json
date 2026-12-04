@@ -1,0 +1,21 @@
+{
+  "name": "An Interruption asks for a Note, which stays until the Pomodoro is done",
+  "spec": "SPEC-009",
+  "settings": {"work_log": true},
+  "start": "2026-10-02T09:00",
+  "steps": [
+    {"at": 0, "do": "set_task", "text": "Issue 123"},
+    {"at": 0, "do": "start", "expect": {"asking_note": false}},
+    {"at": 60, "do": "pause", "expect": {"asking_note": true, "paused": true, "remaining": 1440}},
+    {"at": 60, "do": "save_note", "text": "Section 3", "expect": {"asking_note": false, "note": "Section 3"}},
+    {"at": 600, "do": "tick", "expect": {"remaining": 1440, "note": "Section 3"}},
+    {"at": 600, "do": "resume", "expect": {"running": true, "note": "Section 3"}},
+    {"at": 2040, "do": "tick", "expect": {"finished": true, "note": ""}}
+  ],
+  "log": [
+    "2026-10-02 09:00 [Pomodoro] Issue 123",
+    "2026-10-02 09:01 [Pause] Section 3",
+    "2026-10-02 09:10 [Resume]",
+    "2026-10-02 09:34 [Done] 25 min – Issue 123"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "A new duration is shown at once if the Period has not started",
+  "spec": "SPEC-007",
+  "steps": [
+    {"at": 0, "do": "apply_settings", "settings": {"pomodoro_min": 30}, "expect": {"duration": 1800, "remaining": 1800}},
+    {"at": 0, "do": "start"},
+    {"at": 60, "do": "pause"},
+    {"at": 60, "do": "apply_settings", "settings": {"pomodoro_min": 40}, "expect": {"remaining": 1740, "duration": 2400, "paused": true}},
+    {"at": 60, "do": "reset", "expect": {"remaining": 2400}}
+  ]
+}

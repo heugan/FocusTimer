@@ -1,0 +1,20 @@
+{
+  "name": "Breaks are never interrupted or logged",
+  "spec": "SPEC-009",
+  "settings": {"work_log": true},
+  "steps": [
+    {"at": 0, "do": "set_task", "text": "Issue 1"},
+    {"at": 0, "do": "select_mode", "mode": "short"},
+    {"at": 0, "do": "start"},
+    {"at": 60, "do": "pause", "expect": {"asking_note": false, "paused": true}},
+    {"at": 120, "do": "resume"},
+    {"at": 180, "do": "skip", "expect": {"mode": "pomodoro"}},
+    {"at": 180, "do": "select_mode", "mode": "long"},
+    {"at": 180, "do": "start"},
+    {"at": 240, "do": "reset"},
+    {"at": 240, "do": "select_mode", "mode": "short"},
+    {"at": 240, "do": "start"},
+    {"at": 540, "do": "tick", "expect": {"finished": true}}
+  ],
+  "log": []
+}

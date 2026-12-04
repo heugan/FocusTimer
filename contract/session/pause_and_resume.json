@@ -1,0 +1,13 @@
+{
+  "name": "Pause keeps the remaining time and paused time is not counted",
+  "spec": "SPEC-001",
+  "steps": [
+    {"at": 0, "do": "start"},
+    {"at": 100, "do": "pause", "expect": {"remaining": 1400, "running": false, "paused": true}},
+    {"at": 600, "do": "tick", "expect": {"remaining": 1400, "paused": true}},
+    {"at": 600, "do": "resume", "expect": {"running": true, "paused": false}},
+    {"at": 650, "do": "tick", "expect": {"remaining": 1350, "elapsed_seconds": 150, "elapsed_minutes": 2}},
+    {"at": 1999, "do": "tick", "expect": {"remaining": 1, "finished": false}},
+    {"at": 2000, "do": "tick", "expect": {"remaining": 0, "finished": true, "finished_pomodoros": 1}}
+  ]
+}

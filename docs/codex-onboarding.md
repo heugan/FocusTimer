@@ -3,6 +3,9 @@
 ## Runtime
 
 FocusTimer is a Windows desktop application written for Python and Tkinter.
+The app is the package `desktop/focustimer/`, in four layers: `domain`,
+`application`, `infrastructure` and `ui` (ADR-0010). The shared contract
+scenarios are in `contract/` at the repository root (ADR-0011).
 Use a local Python installation that includes Tkinter. Verify the intended
 interpreter before changing code:
 
@@ -15,11 +18,15 @@ settings or an approval rule and must never be committed to this repository.
 
 ## Automated verification
 
-From the repository root, run:
+From the `desktop` folder, run:
 
 ```powershell
-py -m unittest test_pomodoro.py
+py -m unittest
 ```
+
+This runs every test module in `desktop/tests/`, including the contract
+runner (`test_contract.py`) and the layer check (`test_layers.py`). The Tk
+smoke tests (`test_ui.py`) are skipped when Tk or a display is unavailable.
 
 When Codex's sandbox cannot access the local Python installation, approve the
 agent's narrowly scoped request to run this test command with that
@@ -27,15 +34,18 @@ interpreter. Keep the approval limited to `python -m unittest`; do not grant
 unrestricted filesystem access or add a personal interpreter path to project
 scripts.
 
-The project uses stdlib `unittest`; add new logic tests to
-`test_pomodoro.py`.
+The project uses stdlib `unittest`. Add tests to the module in
+`desktop/tests/` that matches the code, for example `test_focus_timer.py` for
+the use cases. A rule change starts with a scenario in `contract/`; its
+vocabulary is in `contract/README.md`.
 
 ## GUI verification
 
-Start the application with the same local interpreter:
+Start the application with the same local interpreter, from the `desktop`
+folder:
 
 ```powershell
-py pomodoro.py
+py -m focustimer
 ```
 
 Running a GUI is intentionally a separately approved action because it opens

@@ -1,0 +1,18 @@
+{
+  "name": "✓ Completes the Task and clears it without affecting the timer",
+  "spec": "SPEC-009",
+  "settings": {"work_log": true},
+  "start": "2026-10-02T09:00",
+  "steps": [
+    {"at": 0, "do": "set_task", "text": "Write report"},
+    {"at": 0, "do": "start"},
+    {"at": 120, "do": "complete_task", "expect": {"task": "", "running": true, "remaining": 1380}},
+    {"at": 120, "do": "complete_task", "expect": {"task": ""}},
+    {"at": 180, "do": "reset"}
+  ],
+  "log": [
+    "2026-10-02 09:00 [Pomodoro] Write report",
+    "2026-10-02 09:02 [Complete] Write report",
+    "2026-10-02 09:03 [Stopped] 3 min"
+  ]
+}

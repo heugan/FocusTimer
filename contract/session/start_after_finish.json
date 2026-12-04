@@ -1,0 +1,9 @@
+{
+  "name": "Start after a Finished Period goes to the next Step and starts it",
+  "spec": "SPEC-005",
+  "steps": [
+    {"at": 0, "do": "start"},
+    {"at": 1500, "do": "tick", "expect": {"finished": true}},
+    {"at": 1500, "do": "start", "expect": {"mode": "short", "running": true, "finished": false, "remaining": 300, "finished_pomodoros": 1}}
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "Progress through the Period, and the current Step of the Cycle",
+  "spec": "SPEC-006",
+  "steps": [
+    {"at": 0, "expect": {"steps": "PSPSPSPL", "step_index": 0, "progress_percent": 0, "upcoming_mode": "short"}},
+    {"at": 0, "do": "start"},
+    {"at": 375, "do": "tick", "expect": {"progress_percent": 25, "elapsed_seconds": 375, "elapsed_minutes": 6}},
+    {"at": 749, "do": "tick", "expect": {"progress_percent": 49}},
+    {"at": 750, "do": "tick", "expect": {"progress_percent": 50}},
+    {"at": 1500, "do": "tick", "expect": {"finished": true, "progress_percent": 100, "step_index": 0, "upcoming_mode": "short"}},
+    {"at": 1500, "do": "next", "expect": {"mode": "short", "progress_percent": 0, "step_index": 1, "upcoming_mode": "pomodoro"}},
+    {"at": 1530, "do": "tick", "expect": {"progress_percent": 10}}
+  ]
+}

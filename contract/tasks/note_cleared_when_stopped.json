@@ -1,0 +1,26 @@
+{
+  "name": "The Note is cleared when the Pomodoro is Stopped, and an open panel is closed first",
+  "spec": "SPEC-009",
+  "settings": {"work_log": true},
+  "start": "2026-10-02T09:00",
+  "steps": [
+    {"at": 0, "do": "start"},
+    {"at": 60, "do": "pause"},
+    {"at": 60, "do": "save_note", "text": "Draft"},
+    {"at": 60, "do": "resume", "expect": {"note": "Draft"}},
+    {"at": 120, "do": "skip", "expect": {"note": "", "mode": "short"}},
+    {"at": 120, "do": "select_mode", "mode": "pomodoro"},
+    {"at": 120, "do": "start"},
+    {"at": 240, "do": "pause", "expect": {"asking_note": true}},
+    {"at": 240, "do": "reset", "expect": {"asking_note": false, "note": ""}}
+  ],
+  "log": [
+    "2026-10-02 09:00 [Pomodoro]",
+    "2026-10-02 09:01 [Pause] Draft",
+    "2026-10-02 09:01 [Resume]",
+    "2026-10-02 09:02 [Stopped] 2 min",
+    "2026-10-02 09:02 [Pomodoro]",
+    "2026-10-02 09:04 [Pause]",
+    "2026-10-02 09:04 [Stopped] 2 min"
+  ]
+}

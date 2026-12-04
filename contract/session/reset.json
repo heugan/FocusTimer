@@ -1,0 +1,12 @@
+{
+  "name": "Reset starts the Period again from its full duration",
+  "spec": "SPEC-001",
+  "steps": [
+    {"at": 0, "do": "start"},
+    {"at": 300, "do": "reset", "expect": {"mode": "pomodoro", "remaining": 1500, "running": false, "paused": false}},
+    {"at": 400, "do": "tick", "expect": {"remaining": 1500}},
+    {"at": 400, "do": "start"},
+    {"at": 500, "do": "pause"},
+    {"at": 500, "do": "reset", "expect": {"remaining": 1500, "paused": false, "finished_pomodoros": 0}}
+  ]
+}

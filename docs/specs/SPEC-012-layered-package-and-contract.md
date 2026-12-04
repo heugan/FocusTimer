@@ -1,7 +1,7 @@
 ---
 id: SPEC-012
 title: Split the desktop app into a layered package and add the shared contract
-status: Todo
+status: In Review
 priority: High
 labels: [architecture, logic, tests]
 created: 2026-11-28
@@ -91,11 +91,11 @@ The layout is flat (`desktop/focustimer/`, not `desktop/src/focustimer/`), so `p
 - [ ] All behaviour in SPEC-001 to SPEC-009 and SPEC-011 is unchanged, checked manually in the running app
 - [ ] Settings and Work log files are read from and written to the same places as before
 - [ ] `desktop/build.ps1` produces a working `Pomodoro.exe`
-- [ ] `TaskBoard` exists in `domain`, and `FocusTimer` in `application`. `PomodoroApp` contains no logging rules
-- [ ] The logging rules are tested without creating a Tk window
-- [ ] `contract/README.md` defines the vocabulary, and scenarios and tables exist for the behaviour listed above
-- [ ] `py -m unittest` from `desktop/` passes, including `test_contract.py` and `test_layers.py`
-- [ ] README and `docs/codex-onboarding.md` describe the new commands
+- [x] `TaskBoard` exists in `domain`, and `FocusTimer` in `application`. `PomodoroApp` contains no logging rules
+- [x] The logging rules are tested without creating a Tk window
+- [x] `contract/README.md` defines the vocabulary, and scenarios and tables exist for the behaviour listed above
+- [x] `py -m unittest` from `desktop/` passes, including `test_contract.py` and `test_layers.py`
+- [x] README and `docs/codex-onboarding.md` describe the new commands
 
 ## Notes
 - Suggested order of commits, each with all tests passing:
@@ -106,3 +106,43 @@ The layout is flat (`desktop/focustimer/`, not `desktop/src/focustimer/`), so `p
   5. Add `test_layers.py` and update the docs.
 - Write the scenarios against today's behaviour. If a scenario shows that the code disagrees with a spec, record it in this spec and settle it before changing behaviour.
 - `PomodoroSession.remaining` is a float in Python. The contract compares whole seconds, rounded up as `format_time` shows them.
+
+### Findings from writing the scenarios (2026-11-28)
+The scenarios describe today's behaviour. None of these was changed; each needs a decision before the behaviour
+changes, and then a change to its scenario and to both apps.
+
+1. **Next into a Pomodoro writes no `[Pomodoro]` line.** SPEC-008 makes Next start the following Period. When that
+   Period is a Pomodoro, no `[Pomodoro]` line is written, although SPEC-009 logs the start of every fresh Pomodoro;
+   its later `[Done]` or `[Stopped]` line has no start line. Start after a Finished Break does write one.
+   Scenario: `contract/worklog/next_into_pomodoro.json`.
+2. **A Task changed during an Interruption.** `CONTEXT.md` says an Interruption lasts until Resume or Switch, so a
+   Switch can happen while paused. In the code, a Task committed during a Pause (Enter or leaving the field) writes
+   no `[Switch]` line at all. A Task typed during a Pause but not yet committed is committed by Resume and writes
+   `[Switch]` just before `[Resume]`. SPEC-009 says a Switch is committed with Enter or by leaving the field.
+   Scenario: `contract/tasks/task_changed_during_interruption.json`.
+3. **Reset on a Finished Pomodoro** does not start anything. SPEC-005 Notes say it "starts the next pomodoro straight
+   away". The code moves to the next Pomodoro Step (the finished one stays counted) and waits, not running. Probably
+   only the wording of SPEC-005. Scenario: `contract/session/reset_after_finish.json`.
+4. **Esc on a later Interruption clears the earlier Note.** SPEC-009 says "↩ You were: …" stays until the Pomodoro is
+   done or stopped. Each Interruption replaces the Note, so closing the panel with Esc leaves no Note even when an
+   earlier one was shown. Scenario: `contract/tasks/cancel_note.json`.
+5. **Done and Stopped use the Task as typed, not as committed.** A fresh Pomodoro, `[Done]` and `[Stopped]` take the
+   text in the field even if it was never committed, and no `[Switch]` is written for it. SPEC-009 does not say which
+   text is meant. The contract needs the command `edit_task` for this. Scenario:
+   `contract/tasks/typed_task_not_committed.json`.
+6. **The note is shown before Resume.** SPEC-009 says the Note is shown after the user resumes; the code shows it as
+   soon as the panel closes, while still paused. UI only, not in the contract.
+7. **Turning the feature off while the Interruption panel is open hides the Start, Reset and Skip buttons** until the
+   app is restarted (the keyboard shortcuts still work). The panel is hidden but the controls are not shown again.
+   A UI bug, not in the contract; kept as it is.
+8. **Settings have no upper limit when loaded.** `settings.json` with `"volume": 150` loads as 150; only values below
+   1 fall back. Scenario row in `contract/tables/settings.json`.
+
+### Implementation notes
+- `FocusTimer` has `edit_task` in addition to the use cases listed in Scope, for finding 5. It also owns playing and
+  stopping the alert (SoundOutput) and bringing the window forward (Attention), so the rule that Start, Pause, Reset,
+  Skip and Next stop a playing alert is no longer in the UI.
+- `start` and `resume`, and `skip` and `next`, are the same buttons. `FocusTimer` decides from the state; the contract
+  runner checks each command's precondition so that a scenario names the one that applies.
+- The "Open log folder" button is shown only when `FolderOpener.available` is true, which it is on Windows.
+

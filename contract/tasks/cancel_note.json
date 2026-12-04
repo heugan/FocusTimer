@@ -1,0 +1,25 @@
+{
+  "name": "Esc closes the Interruption panel without a Note",
+  "spec": "SPEC-009",
+  "settings": {"work_log": true},
+  "start": "2026-10-02T09:00",
+  "steps": [
+    {"at": 0, "do": "start"},
+    {"at": 120, "do": "pause", "expect": {"asking_note": true}},
+    {"at": 130, "do": "cancel_note", "expect": {"asking_note": false, "note": "", "paused": true}},
+    {"at": 130, "do": "resume"},
+    {"at": 200, "do": "pause"},
+    {"at": 200, "do": "save_note", "text": "Phone", "expect": {"note": "Phone"}},
+    {"at": 200, "do": "resume"},
+    {"at": 260, "do": "pause"},
+    {"at": 260, "do": "cancel_note", "expect": {"note": ""}}
+  ],
+  "log": [
+    "2026-10-02 09:00 [Pomodoro]",
+    "2026-10-02 09:02 [Pause]",
+    "2026-10-02 09:02 [Resume]",
+    "2026-10-02 09:03 [Pause] Phone",
+    "2026-10-02 09:03 [Resume]",
+    "2026-10-02 09:04 [Pause]"
+  ]
+}
